@@ -36,16 +36,24 @@ fi
 dbus-update-activation-environment --systemd \
     WAYLAND_DISPLAY XDG_CURRENT_DESKTOP || true
 
-udiskie --automount --no-notify --no-tray &
-
-if grep -qw 'typewriter.install=1' /proc/cmdline; then
+if grep -Fqw 'typewriter.install=1' /proc/cmdline; then
     application=(/usr/local/bin/typewriter-installer)
 else
+    udiskie --automount --no-notify --no-tray &
     application=(/usr/local/bin/typewriter-writing-session --appliance)
 fi
 
 while kill -0 "$compositor" 2>/dev/null; do
     echo "Launching ${application[*]}"
-    "${application[@]}" || echo "Application exited with error: $?"
+    status=0
+    "${application[@]}" || status=$?
+
+    if [[ "${application[0]}" == "/usr/local/bin/typewriter-installer" && "$status" == "20" ]]; then
+        udiskie --automount --no-notify --no-tray &
+        application=(/usr/local/bin/typewriter-writing-session --appliance)
+    elif [[ "$status" != "0" ]]; then
+        echo "Application exited with error: $status"
+    fi
+
     sleep 2
 done

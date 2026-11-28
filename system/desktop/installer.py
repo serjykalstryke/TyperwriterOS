@@ -130,7 +130,7 @@ class Installer(Gtk.Window):
                 for path, drive in self.drives.items():
                     self.choices.append(path, install_client.drive_label(drive))
                 if not self.choices.set_active_id(previous or ""):
-                    self.choices.set_active(0)
+                    self.choices.set_active(-1)
             else:
                 self.message.set_text("No available drive found. Connect a drive of at least 9 GB, then refresh.")
         self.selection_changed()
@@ -222,7 +222,7 @@ class Installer(Gtk.Window):
             self.continue_button.hide()
             self.message.set_text(
                 f"{app.name} is ready. Shut down, remove the installation USB, then restart your system. "
-                "Nord Write opens automatically. Press F1 for network settings and system shortcuts."
+                "Nord Write opens automatically."
             )
         return False
 
@@ -242,6 +242,59 @@ class Installer(Gtk.Window):
             self.show_error("Shutdown could not start", "Try Shut Down again.")
 
 
+def welcome():
+    dialog = Gtk.Dialog(title="Welcome to TypewriterOS")
+    dialog.set_default_size(640, 400)
+    dialog.set_decorated(False)
+
+    panel = dialog.get_content_area()
+    panel.set_border_width(40)
+    panel.set_spacing(24)
+
+    mark = Gtk.Image.new_from_file(LOGO)
+    panel.pack_start(mark, True, True, 0)
+
+    heading = label("Welcome to TypewriterOS", centered=True)
+    heading.set_markup(
+        '<span size="xx-large" weight="bold">'
+        'Welcome to TypewriterOS</span>'
+    )
+    panel.pack_start(heading, False, False, 0)
+
+    panel.pack_start(
+        label("A dedicated space for your writing.", centered=True),
+        False, False, 0
+    )
+
+    panel.pack_start(
+        label(
+            "Try Nord Write without installing, or install "
+            "TypewriterOS onto a dedicated drive.",
+            centered=True
+        ),
+        False, False, 0
+    )
+
+    dialog.add_button("Try TypewriterOS", Gtk.ResponseType.CANCEL)
+    install = dialog.add_button(
+        "Install TypewriterOS", Gtk.ResponseType.APPLY
+    )
+    install.get_style_context().add_class("suggested-action")
+
+    dialog.show_all()
+    dialog.fullscreen()
+
+    response = dialog.run()
+    dialog.destroy()
+    return response == Gtk.ResponseType.APPLY
+
+
 if __name__ == "__main__":
-    Installer()
+    options = Path("/proc/cmdline").read_text().split()
+    if "typewriter.welcome=1" in options:
+        if not welcome():
+            sys.exit(20)
+
+    installer = Installer()
+    installer.fullscreen()
     Gtk.main()
