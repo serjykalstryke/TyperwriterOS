@@ -1,0 +1,3 @@
+[submodule "components/nord-write"]
+	path = components/nord-write
+	url = https://github.com/serjykalstryke/NordWrite.git

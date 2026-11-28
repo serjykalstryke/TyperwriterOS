@@ -1,6 +1,0 @@
-#!/bin/sh
-# Desktop file managers pass one absolute filename. Appliance launches pass flags.
-if [ "$#" -eq 1 ]; then
-    case "$1" in /*) exec /usr/lib/nord-write/editor --import "$1";; esac
-fi
-exec /usr/lib/nord-write/editor "$@"
