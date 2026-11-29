@@ -33,6 +33,23 @@ if [[ "${#compositor_packages[@]}" -ne 1 ]] ||
 fi
 
 NORDOS_APPLIANCE_LAYOUT=1 python3 distribution/build-nord-packages
+
+# Build the native User API permission prompt.
+
+permission_sdk="$workspace/package-staging/toolkit"
+permission_build="$workspace/package-staging/permission-build"
+
+cmake \
+    -S "$workspace/system/user-api/permission-prompt" \
+    -B "$permission_build" \
+    -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$permission_sdk/usr" \
+    -DNordToolkit_DIR="$permission_sdk/usr/lib/cmake/NordToolkit" \
+    -DCMAKE_INSTALL_RPATH='$ORIGIN/../lib'
+
+cmake --build "$permission_build" --parallel 3
+
 package_version="$(cat distribution/version)"
 image_file="$workspace/TypewriterOS-Nord-Write-${package_version%%~*}-preview-amd64.iso"
 root="$workspace/rootfs"
@@ -152,7 +169,7 @@ else
     api_source="$workspace/../../system/user-api/nord_user_api"
 fi
 
-for module in __init__.py api.py backends.py cli.py; do
+for module in __init__.py api.py backends.py cli.py documents.py permissions.py native_authorizer.py; do
     if [[ ! -f "$api_source/$module" ]]; then
         echo "Missing User API module: $module" >&2
         exit 1
@@ -165,6 +182,43 @@ mkdir -p "$api_target"
 for module in "$api_source"/*.py; do
     install -Dm644 "$module" "$api_target/${module##*/}"
 done
+
+
+# Install the native permission provider.
+
+permission_root="$root/ApplicationSpace/NordOS/System/Libraries/user-api"
+
+cmake --install "$permission_build" \
+    --prefix "$permission_root"
+
+mkdir -p "$permission_root/lib/nord-fonts"
+
+for library in libnord-toolkit.so.1 libnord-toolkit-base.so.1; do
+    install -m 0644 \
+        "$permission_sdk/usr/lib/$library" \
+        "$permission_root/lib/$library"
+done
+
+cp -a "$permission_sdk/usr/share/fonts/truetype/nord-lora/." \
+    "$permission_root/lib/nord-fonts/"
+
+mkdir -p "$permission_root/licenses"
+
+cp -a "$permission_sdk/usr/share/doc/nord-toolkit-sdk/." \
+    "$permission_root/licenses/"
+
+# Validate dependencies inside the target operating system.
+
+chroot "$root" ldd \
+    /ApplicationSpace/NordOS/System/Libraries/user-api/bin/nord-user-permission \
+    > "$workspace/permission-dependencies.log"
+
+if grep -q "not found" "$workspace/permission-dependencies.log"; then
+    cat "$workspace/permission-dependencies.log" >&2
+    exit 1
+fi
+
+echo "Nord User API permission provider validated."
 
 install -Dm755 /dev/stdin "$root/ApplicationSpace/NordOS/System/Services/nord-user-api" <<'USERAPI'
 #!/usr/bin/python3
