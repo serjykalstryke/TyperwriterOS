@@ -1,2 +1,2 @@
-inputs/Nord-Toolkit-amd64.deb	https://github.com/serjykalstryke/cutefish-toolkit/releases/download/sdk-4df0379f4576/nord-toolkit-sdk_1.0+git4df0379f4576_amd64.deb
-inputs/cutefish/cutefish-compositor_1.0~git20261128093246.1c0a077-1+ci20261128143603+nordgit154b3a67d3d9_amd64.deb	https://github.com/serjykalstryke/cutefish-compositor/releases/download/compositor-154b3a67d3d9/cutefish-compositor_1.0~git20261128093246.1c0a077-1+ci20261128143603+nordgit154b3a67d3d9_amd64.deb
+inputs/Nord-Toolkit-amd64.deb	https://github.com/serjykalstryke/cutefish-toolkit/releases/download/sdk-4df0379f4576/nord-toolkit-sdk_1.0%2Bgit4df0379f4576_amd64.deb
+inputs/cutefish/cutefish-compositor_1.0~git20261128093246.1c0a077-1+ci20261128143603+nordgit154b3a67d3d9_amd64.deb	https://github.com/serjykalstryke/cutefish-compositor/releases/download/compositor-154b3a67d3d9/cutefish-compositor_1.0.git20261128093246.1c0a077-1%2Bci20261128143603%2Bnordgit154b3a67d3d9_amd64.deb
