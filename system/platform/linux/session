@@ -17,7 +17,7 @@ echo "Starting TypewriterOS native Wayland session"
 
 cutefish-compositor \
     --socket "$WAYLAND_DISPLAY" \
-    --no-xwayland &
+    --appliance --no-xwayland &
 
 compositor=$!
 trap 'kill "$compositor" 2>/dev/null || true' EXIT
