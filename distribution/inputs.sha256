@@ -1,4 +1,3 @@
-a48fe46a6e97df67cabe7f5f44bdec488a1a16dd7420267d09de3c7b39c01764  inputs/Cutefish-Toolkit-amd64.deb
 fdc8b074db390fccb6eb4a3604ae7231f219aa669a2652e0f20e16ba513d5741  inputs/wheels/argon2_cffi-25.1.0-py3-none-any.whl
 2d475baecbcb506e40ab1cb05a84c9cc913a8950061a4045fd0ec0eb54aa7fa2  inputs/wheels/argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl
 ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc  inputs/wheels/blinker-1.9.0-py3-none-any.whl
@@ -10,3 +9,4 @@ c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef  inputs/wheels/
 434139499bb20b502ed3baa1f169e618f924a97e7a777fea1a49446d80106cf6  inputs/wheels/markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
 a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e  inputs/wheels/pycparser-3.12-py3-none-any.whl
 6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab  inputs/wheels/werkzeug-3.1.9-py3-none-any.whl
+c9a6a272da86ad19755cf874e574a35e7bbc34f85ffbb085e176a67d34b2a68a  inputs/Nord-Toolkit-amd64.deb
