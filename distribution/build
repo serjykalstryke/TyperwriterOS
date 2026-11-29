@@ -8,6 +8,30 @@ if (( EUID != 0 )); then
 fi
 
 workspace="$PWD"
+
+# Retrieve and verify pinned release dependencies.
+./distribution/fetch-inputs
+
+compositor_packages=(inputs/cutefish/cutefish-compositor_*.deb)
+
+if [[ "${#compositor_packages[@]}" -ne 1 ]] ||
+   [[ ! -f "${compositor_packages[0]}" ]]; then
+    echo "Expected exactly one compositor package." >&2
+    exit 1
+fi
+
+
+# Retrieve and verify pinned release dependencies.
+./distribution/fetch-inputs
+
+compositor_packages=(inputs/cutefish/cutefish-compositor_*.deb)
+
+if [[ "${#compositor_packages[@]}" -ne 1 ]] ||
+   [[ ! -f "${compositor_packages[0]}" ]]; then
+    echo "Expected exactly one compositor package." >&2
+    exit 1
+fi
+
 NORDOS_APPLIANCE_LAYOUT=1 python3 distribution/build-nord-packages
 package_version="$(cat distribution/version)"
 image_file="$workspace/TypewriterOS-Nord-Write-${package_version%%~*}-preview-amd64.iso"

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+cd "$(dirname "$0")/.."
+
+command -v curl >/dev/null || {
+    echo "Install curl before retrieving dependencies." >&2
+    exit 1
+}
+
+while IFS=$'\t' read -r destination url; do
+    [[ -n "$destination" ]] || continue
+
+    expected="$(awk -v path="$destination" \
+        '$2 == path {print $1}' distribution/inputs.sha256)"
+
+    if [[ ! "$expected" =~ ^[a-f0-9]{64}$ ]]; then
+        echo "Missing or invalid checksum: $destination" >&2
+        exit 1
+    fi
+
+    if [[ -f "$destination" ]] && \
+        printf '%s  %s\n' "$expected" "$destination" |
+        sha256sum --check --status; then
+
+        echo "Cached: $destination"
+        continue
+    fi
+
+    mkdir -p "$(dirname "$destination")"
+
+    temporary="$(mktemp "${destination}.download.XXXXXX")"
+    trap 'rm -f "$temporary"' EXIT
+
+    echo "Downloading: $destination"
+
+    curl --fail --location --retry 3 \
+        --output "$temporary" "$url"
+
+    printf '%s  %s\n' "$expected" "$temporary" |
+        sha256sum --check
+
+    chmod 644 "$temporary"
+    mv -f "$temporary" "$destination"
+
+    trap - EXIT
+
+done < distribution/release-inputs.tsv
+
+sha256sum -c distribution/inputs.sha256
